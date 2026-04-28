@@ -1,48 +1,51 @@
+from dataclasses import dataclass
+from datetime import date
+
+@dataclass
 class Workout:
     """Class representing a single gym workout session."""
-    def __init__(self, nazev_cviku, vaha, opakovani, serie, date):
-        self.nazev_cviku = nazev_cviku
-        self.vaha = vaha
-        self.opakovani = opakovani
-        self.serie = serie
-        self.date = date
+    exercise_name: str
+    weight: float
+    reps: int
+    sets: int
+    workout_date: date
 
-    def spocitej_objem(self):
+    def calculate_volume(self) -> float:
         """Calculate the total volume of the exercise."""
-        objem = self.vaha * self.opakovani * self.serie
-        return objem 
+        volume = self.weight * self.reps * self.sets
+        return volume
 
+@dataclass
 class Meal:
     """Class representing a single meal or food item."""
-    def __init__(self, nazev, bilkoviny, sacharidy, tuky, hmotnost, date):
-        self.nazev = nazev
-        self.hmotnost = hmotnost
-        self.bilkoviny = bilkoviny
-        self.tuky = tuky
-        self.sacharidy = sacharidy
-        self.date = date
+    name: str
+    protein: float
+    fat: float
+    carbohydrates: float
+    weight: float
+    meal_date: date
 
-    def spocitej_kalorie(self):
+    def calculate_calories(self) -> float:
         """Calculate total calories based on macronutrients and weight."""
-        kalorie = (self.bilkoviny * 4 + self.tuky * 9 + self.sacharidy * 4) * self.hmotnost / 100
-        return kalorie
+        calories = (self.protein * 4 + self.fat * 9 + self.carbohydrates * 4) * self.weight / 100
+        return round (calories, 0)
 
-    def spocitej_bts(self):
+    def calculate_macros(self) -> list[float]:
         """Calculate absolute values of macronutrients based on the meal's weight."""
-        bts = [self.bilkoviny, self.tuky, self.sacharidy]
-        spoctene_bts = [(i * self.hmotnost / 100) for i in bts]
-        return spoctene_bts
+        macros = [self.protein, self.fat, self.carbohydrates]
+        calculated_macros = [round(i * self.weight / 100, 1) for i in macros]
+        return calculated_macros
 
+@dataclass
 class User:
     """Class representing the user of the fitness tracker."""
-    def __init__(self, jmeno, vaha, vyska):
-        self.jmeno = jmeno
-        self.vyska = vyska
-        self.vaha = vaha
+    name: str
+    weight: float
+    height: int
 
-    def spocitej_bmi(self):
+    def calculate_bmi(self) -> float:
         """Calculate the Body Mass Index (BMI)."""
-        bmi = self.vaha / (self.vyska / 100) ** 2
+        bmi = self.weight / (self.height / 100) ** 2
         return round (bmi, 1)
 
 
