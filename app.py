@@ -62,15 +62,15 @@ with tab_meals:
     meal_date = st.date_input('Meal Date')
 
     if st.button('Save dish'):
-        temp_dish = Meal(name=dish_name, protein=protein, carbohydrates=carbohydrates, fat=fat, weight=dish_weight, date=meal_date, kkal=0)
-        total_kkal = temp_dish.calculate_calories()
+        temp_dish = Meal(name=dish_name, protein=protein, carbohydrates=carbohydrates, fat=fat, weight=dish_weight, date=meal_date, kcal=0)
+        total_kcal = temp_dish.calculate_calories()
         real_protein, real_fat, real_carbs = temp_dish.calculate_macros()
-        new_dish = Meal(name=dish_name, protein=real_protein, fat=real_fat, carbohydrates=real_carbs, weight=dish_weight, date=meal_date, kkal=total_kkal)
+        new_dish = Meal(name=dish_name, protein=real_protein, fat=real_fat, carbohydrates=real_carbs, weight=dish_weight, date=meal_date, kcal=total_kcal)
 
         with Session(engine) as session:
             session.add(new_dish)
             session.commit()
-            st.success(f'Dish has been saved! Kkal: {total_kkal}')
+            st.success(f'Dish has been saved! kcal: {total_kcal}')
 
     st.divider()
     st.subheader('Your Meal History')
@@ -79,22 +79,25 @@ with tab_meals:
 
     if not ml_df.empty:
         ml_df['date'] = pd.to_datetime(ml_df['date']).dt.date
-        analytic_kkal = ml_df[ml_df['date'] == choosed_day]
-        st.dataframe(analytic_kkal)
+        analytic_kcal = ml_df[ml_df['date'] == choosed_day]
+        st.dataframe(analytic_kcal)
 
-        totals = analytic_kkal[['protein', 'fat', 'carbohydrates', 'kkal']].sum()
+        totals = analytic_kcal[['protein', 'fat', 'carbohydrates', 'kcal']].sum()
         col1, col2, col3, col4 = st.columns(4)
         col1.metric('Protein:', f'{totals["protein"]} g')
         col2.metric('Fat:', f'{totals["fat"]} g')
         col3.metric('Carbohydrates:', f'{totals["carbohydrates"]} g')
-        col4.metric('Kkal:', totals['kkal'])
+        col4.metric('kcal:', totals['kcal'])
 
 with tab_profile:
     with Session(engine) as session:
         current_user = session.query(User).first()
         if current_user:
             st.subheader(f'Welcome, {current_user.name}!')
-            st.metric('Your BMI:', current_user.bmi)
+            col1, col2, col3 = st.columns(3)
+            col1.metric('Your BMI:', current_user.bmi)
+            col2.metric('Weight:', f"{current_user.weight} kg")
+            col3.metric('Height:', f"{current_user.height} cm")
             if current_user.bmi < 18.5:
                 st.info('Your BMI too low. Eat more!')
             elif 18.5 <= current_user.bmi < 25:

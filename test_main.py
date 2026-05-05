@@ -21,11 +21,11 @@ class TestWorkout:
 class TestMeal:
 
     def test_calculate_calories_basic(self):
-        m = Meal(name="Chicken", protein=24.0, fat=2.0, carbohydrates=0.0, weight=200.0, date=date(2026, 3, 29))
+        m = Meal(name="Chicken", protein=24.0, fat=2.0, carbohydrates=0.0, weight=200.0, date=date(2026, 3, 29), kcal=0.0)
         assert m.calculate_calories() == 228.0
 
     def test_calculate_macros_basic(self):
-        m = Meal(name="Chicken", protein=24.0, fat=2.0, carbohydrates=0.0, weight=200.0, date=date(2026, 3, 29))
+        m = Meal(name="Chicken", protein=24.0, fat=2.0, carbohydrates=0.0, weight=200.0, date=date(2026, 3, 29), kcal=0.0)
         bts = m.calculate_macros()
         assert bts == [48.0, 4.0, 0.0]
 
@@ -34,7 +34,7 @@ class TestMeal:
            fat=st.floats(min_value=0, max_value=100),
            weight=st.floats(min_value=1, max_value=2000))
     def test_calculate_calories_hypothesis(self, protein, carbohydrates, fat, weight):
-        m = Meal(name="Test", protein=protein, carbohydrates=carbohydrates, fat=fat, weight=weight, date=date(2026, 3, 29))
+        m = Meal(name="Test", protein=protein, carbohydrates=carbohydrates, fat=fat, weight=weight, date=date(2026, 3, 29), kcal=0.0)
         assert m.calculate_calories() >= 0
 
 

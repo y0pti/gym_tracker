@@ -1,3 +1,4 @@
+import os
 from sqlalchemy import create_engine, Column, Integer, Float, String, Date
 from sqlalchemy.orm import declarative_base
 
@@ -28,7 +29,7 @@ class Meal(Base):
     carbohydrates = Column(Float, nullable=False)
     weight = Column(Float, nullable=False)
     date = Column(Date, nullable=False)
-    kkal = Column(Float, nullable=False)
+    kcal = Column(Float, nullable=False)
 
     def calculate_calories(self) -> float:
         """Calculate total calories based on macronutrients and weight."""
@@ -63,6 +64,8 @@ class ExerciseList(Base):
 
 def init_db():
     """Initializes the database and creates tables if they don't exist."""
-    engine = create_engine("sqlite:///fitness_tracker.db", echo=False)
+    current_dir = os.path.dirname(os.path.abspath(__file__))
+    db_path = os.path.join(current_dir, "fitness_tracker.db")
+    engine = create_engine(f"sqlite:///{db_path}", echo=False)
     Base.metadata.create_all(engine)
     return engine
