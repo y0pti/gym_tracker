@@ -1,34 +1,39 @@
-from dataclasses import dataclass
-from datetime import date
+from sqlalchemy import create_engine, Column, Integer, Float, String, Date
+from sqlalchemy.orm import declarative_base
 
-@dataclass
-class Workout:
+Base = declarative_base()
+
+class Workout(Base):
     """Class representing a single gym workout session."""
-    exercise_name: str
-    weight: float
-    reps: int
-    sets: int
-    workout_date: date
+    __tablename__ = "workouts"
+    id = Column(Integer, primary_key=True, autoincrement=True)
+    exercise = Column(String, nullable=False)
+    weight = Column(Float, nullable=False)
+    reps = Column(Integer, nullable=False)
+    sets = Column(Integer, nullable=False)
+    date = Column(Date, nullable=False)
 
     def calculate_volume(self) -> float:
         """Calculate the total volume of the exercise."""
         volume = self.weight * self.reps * self.sets
         return volume
 
-@dataclass
-class Meal:
+class Meal(Base):
     """Class representing a single meal or food item."""
-    name: str
-    protein: float
-    fat: float
-    carbohydrates: float
-    weight: float
-    meal_date: date
+    __tablename__ = "meals"
+    id = Column(Integer, primary_key=True, autoincrement=True)
+    name = Column(String, nullable=False)
+    protein = Column(Float, nullable=False)
+    fat = Column(Float, nullable=False)
+    carbohydrates = Column(Float, nullable=False)
+    weight = Column(Float, nullable=False)
+    date = Column(Date, nullable=False)
+    kkal = Column(Float, nullable=False)
 
     def calculate_calories(self) -> float:
         """Calculate total calories based on macronutrients and weight."""
         calories = (self.protein * 4 + self.fat * 9 + self.carbohydrates * 4) * self.weight / 100
-        return round (calories, 0)
+        return round(calories, 0)
 
     def calculate_macros(self) -> list[float]:
         """Calculate absolute values of macronutrients based on the meal's weight."""
@@ -36,18 +41,28 @@ class Meal:
         calculated_macros = [round(i * self.weight / 100, 1) for i in macros]
         return calculated_macros
 
-@dataclass
-class User:
+class User(Base):
     """Class representing the user of the fitness tracker."""
-    name: str
-    weight: float
-    height: int
+    __tablename__ = "user"
+    id = Column(Integer, primary_key=True, autoincrement=True)
+    name = Column(String, nullable=False)
+    weight = Column(Float, nullable=False)
+    height = Column(Integer, nullable=False)
+    bmi = Column(Float, nullable=False)
 
     def calculate_bmi(self) -> float:
         """Calculate the Body Mass Index (BMI)."""
         bmi = self.weight / (self.height / 100) ** 2
-        return round (bmi, 1)
+        return round(bmi, 1)
 
+class ExerciseList(Base):
+    """Class representing the list of exerceses."""
+    __tablename__ = "exercises"
+    id = Column(Integer, primary_key=True, autoincrement=True)
+    exercise = Column(String, nullable=False)
 
-
-
+def init_db():
+    """Initializes the database and creates tables if they don't exist."""
+    engine = create_engine("sqlite:///fitness_tracker.db", echo=False)
+    Base.metadata.create_all(engine)
+    return engine
